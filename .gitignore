@@ -18,6 +18,7 @@ pnpm-debug.log*
 # Environment & credentials
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 
