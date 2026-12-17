@@ -50,11 +50,21 @@ export const CoconutHealthDetectionPanel: React.FC = () => {
 
   useEffect(() => {
     let active = true;
-    coconutHealthInferenceService.checkLiveStatus().then((status) => {
-      if (active) setSystemStatus(status);
-    });
+    let retryTimer: ReturnType<typeof setTimeout> | null = null;
+
+    const refreshStatus = async () => {
+      const status = await coconutHealthInferenceService.checkLiveStatus();
+      if (!active) return;
+      setSystemStatus(status);
+      if (status.connectionState === 'warming_up') {
+        retryTimer = setTimeout(refreshStatus, 3000);
+      }
+    };
+
+    refreshStatus();
     return () => {
       active = false;
+      if (retryTimer) clearTimeout(retryTimer);
     };
   }, []);
 
@@ -146,7 +156,7 @@ export const CoconutHealthDetectionPanel: React.FC = () => {
       const response = await coconutHealthInferenceService.analyseCoconutImage(photoFile);
       setInferenceResponse(response);
       if (response.status === 'MODEL_UNAVAILABLE') {
-        notify('Model not yet trained', response.message, 'warning');
+        notify('Inference service unavailable', response.message, 'warning');
       } else if (response.status === 'ERROR') {
         notify('Analysis failed', response.message, 'error');
       }
@@ -186,8 +196,22 @@ export const CoconutHealthDetectionPanel: React.FC = () => {
         title="Coconut Health Detection"
         subtitle="Upload a coconut photograph or supporting document to analyse its condition using our coconut intelligence system."
         actions={
-          <Badge tone={systemStatus.modelTrained ? 'amber' : 'neutral'}>
-            {systemStatus.modelTrained ? 'Experimental Model Ready' : 'Inference Offline / Pending'}
+          <Badge
+            tone={
+              systemStatus.connectionState === 'connected'
+                ? 'forest'
+                : systemStatus.connectionState === 'warming_up'
+                  ? 'amber'
+                  : 'neutral'
+            }
+          >
+            {systemStatus.connectionState === 'connected'
+              ? `Experimental Model v${systemStatus.activeVersion || '1.1'} Ready`
+              : systemStatus.connectionState === 'warming_up'
+                ? 'Server Warming Up...'
+                : systemStatus.connectionState === 'unconfigured'
+                  ? 'API URL Not Configured'
+                  : 'Inference Service Offline'}
           </Badge>
         }
       />
@@ -195,11 +219,19 @@ export const CoconutHealthDetectionPanel: React.FC = () => {
       {/* Honest coconut-ai model status strip */}
       <div className="bg-white border border-[#E2DFD7] rounded-md px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
         <div className="flex items-start sm:items-center gap-2.5 text-[#3F4541]">
-          <Cpu className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${systemStatus.modelTrained ? 'text-[#1B4D3E]' : 'text-[#8A5A00]'}`} />
+          <Cpu
+            className={`w-4 h-4 shrink-0 mt-0.5 sm:mt-0 ${
+              systemStatus.connectionState === 'connected'
+                ? 'text-[#1B4D3E]'
+                : systemStatus.connectionState === 'warming_up'
+                  ? 'text-[#8A5A00]'
+                  : 'text-[#8A5A00]'
+            }`}
+          />
           <span>
             <strong>AI Engine Status ({systemStatus.runtimeStack}):</strong>{' '}
-            {systemStatus.modelTrained
-              ? `${systemStatus.modelName} v${systemStatus.activeVersion} active (EXPERIMENTAL${systemStatus.datasetSummaryText ? ` · ${systemStatus.datasetSummaryText}` : ''}).`
+            {systemStatus.connectionState === 'connected'
+              ? `${systemStatus.modelName} v${systemStatus.activeVersion} active (EXPERIMENTAL${systemStatus.datasetSummaryText ? ` · ${systemStatus.datasetSummaryText}` : ''})${systemStatus.inferenceEndpointConfigured ? ` via ${systemStatus.inferenceEndpointConfigured}` : ''}.`
               : systemStatus.blockingReason}
           </span>
         </div>

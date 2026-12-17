@@ -72,10 +72,19 @@ npm run build
 npm run preview
 ```
 
+### Vercel Production Environment Variable
+Set the following environment variable in **Vercel → Project Settings → Environment Variables** and redeploy:
+
+```env
+VITE_COCONUT_API_URL=https://<your-render-service>.onrender.com
+```
+
+When running locally (`localhost` / `127.0.0.1`) without `VITE_COCONUT_API_URL`, the frontend automatically falls back to `http://127.0.0.1:3001`. In production builds without `VITE_COCONUT_API_URL`, the frontend will not call localhost and will instead show an honest `API URL Not Configured` state.
+
 ---
 
 ## 5. Current Limitations & Experimental AI Status
 
 - **Frontend-Only Architecture:** No backend database, authentication server, live farmer/climber registry API, or live RAG/LLM engine is implemented in this repository. All workspace edits are persisted only in the user's browser `localStorage`.
 - **Research Workspace:** Intentionally displays **Research Engine Integration Pending** via the `ResearchEngineService` contract; it does not run automated AI document extraction.
-- **Experimental Disease Classifier Status:** The connected `coconut-ai` `coconut-binary-classifier v1.1` (`MobileNetV2` transfer learning on `224x224` whole-coconut images) is **EXPERIMENTAL**. It was trained on a small provisional demonstration dataset (`11 HEALTHY`, `10 DISEASED` images) and uses a `0.65` confidence uncertainty threshold (`UNCERTAIN` when below threshold). Predictions reflect softmax scores on that small dataset and are **not** laboratory-verified or guaranteed diagnostic accuracy. Running live predictions inside **Coconut Disease Detection** requires starting the separate `coconut-ai` Node.js inference server on `http://127.0.0.1:3001`; otherwise the UI safely reports `MODEL_UNAVAILABLE`.
+- **Experimental Disease Classifier Status:** The connected `coconut-ai` `coconut-binary-classifier v1.1` (`MobileNetV2` transfer learning on `224x224` whole-coconut images) is **EXPERIMENTAL**. It was trained on a small provisional demonstration dataset (`11 HEALTHY`, `10 DISEASED` images) and uses a `0.65` confidence uncertainty threshold (`UNCERTAIN` when below threshold). Predictions reflect softmax scores on that small dataset and are **not** laboratory-verified or guaranteed diagnostic accuracy. Running live predictions inside **Coconut Disease Detection** requires starting the separate `coconut-ai` Node.js inference server (configured via `VITE_COCONUT_API_URL` in production or `http://127.0.0.1:3001` locally); otherwise the UI safely reports `MODEL_UNAVAILABLE`.

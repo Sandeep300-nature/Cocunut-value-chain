@@ -1,5 +1,12 @@
 export type CoconutHealthClass = 'HEALTHY' | 'DISEASED' | 'UNCERTAIN';
 
+export type InferenceConnectionState =
+  | 'connected'
+  | 'warming_up'
+  | 'unconfigured'
+  | 'unreachable'
+  | 'untrained';
+
 export interface CoconutHealthPrediction {
   class_id: number | null;
   prediction?: CoconutHealthClass;
@@ -32,6 +39,7 @@ export interface CoconutAISystemStatus {
   modelName: string;
   architecture: string;
   runtimeStack: string;
+  connectionState: InferenceConnectionState;
   modelTrained: boolean;
   experimentalStatus: boolean;
   activeVersion: string | null;
@@ -42,38 +50,68 @@ export interface CoconutAISystemStatus {
 
 const ALLOWED_IMAGE_TYPES = new Set(['image/jpeg', 'image/jpg', 'image/png', 'image/webp']);
 const ALLOWED_IMAGE_EXTS = /\.(jpe?g|png|webp)$/i;
-const DEFAULT_INFERENCE_BASE_URL = 'http://127.0.0.1:3001';
+const LOCAL_DEV_FALLBACK_URL = 'http://127.0.0.1:3001';
+
+function resolveConfiguredInferenceUrl(): string | null {
+  const envUrl = import.meta.env.VITE_COCONUT_API_URL?.trim().replace(/\/+$/, '');
+  if (envUrl) {
+    return envUrl;
+  }
+  if (typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)) {
+    return LOCAL_DEV_FALLBACK_URL;
+  }
+  return null;
+}
 
 /**
  * Frontend service contract for the isolated `coconut-ai` classifier
  * (TensorFlow.js + MobileNetV2 + Node.js WASM backend).
  *
- * Connects to the local `coconut-ai` inference server when running and never
- * fabricates predictions or sample classification results if offline/untrained.
+ * Uses VITE_COCONUT_API_URL in production (Vercel) and falls back to
+ * http://127.0.0.1:3001 only during local development. Never fabricates predictions.
  */
 export class CoconutHealthInferenceService {
-  private endpointUrl: string = DEFAULT_INFERENCE_BASE_URL;
+  private endpointUrl: string | null = resolveConfiguredInferenceUrl();
   private cachedLiveStatus: Partial<CoconutAISystemStatus> | null = null;
 
   getSystemStatus(): CoconutAISystemStatus {
+    const endpoint = this.endpointUrl;
+    const defaultState: InferenceConnectionState = endpoint ? 'unreachable' : 'unconfigured';
+    const defaultReason = endpoint
+      ? `Coconut AI inference server at ${endpoint} has not been verified reachable yet.`
+      : 'Production inference API URL is not configured (VITE_COCONUT_API_URL is unset).';
+
     return {
-      modelName: this.cachedLiveStatus?.modelName || 'coconut-binary-classifier (MobileNetV2 Transfer Learning)',
-      architecture: 'Pretrained MobileNetV2 (224×224×3, 1280-D embeddings) + Softmax Head (0=HEALTHY, 1=DISEASED)',
+      modelName:
+        this.cachedLiveStatus?.modelName ||
+        'coconut-binary-classifier (MobileNetV2 Transfer Learning)',
+      architecture:
+        'Pretrained MobileNetV2 (224×224×3, 1280-D embeddings) + Softmax Head (0=HEALTHY, 1=DISEASED)',
       runtimeStack: 'JavaScript · Node.js · TensorFlow.js · WASM Backend (coconut-ai)',
+      connectionState: this.cachedLiveStatus?.connectionState || defaultState,
       modelTrained: Boolean(this.cachedLiveStatus?.modelTrained),
       experimentalStatus: this.cachedLiveStatus?.experimentalStatus ?? true,
       activeVersion: this.cachedLiveStatus?.activeVersion ?? null,
-      inferenceEndpointConfigured: this.endpointUrl,
-      blockingReason:
-        this.cachedLiveStatus?.blockingReason ||
-        'Local coconut-ai inference service is not currently reachable on http://127.0.0.1:3001. Start it with `npm run serve` inside coconut-ai.',
+      inferenceEndpointConfigured: endpoint,
+      blockingReason: this.cachedLiveStatus?.blockingReason ?? defaultReason,
       datasetSummaryText: this.cachedLiveStatus?.datasetSummaryText,
     };
   }
 
   async checkLiveStatus(): Promise<CoconutAISystemStatus> {
+    if (!this.endpointUrl) {
+      this.cachedLiveStatus = {
+        connectionState: 'unconfigured',
+        modelTrained: false,
+        activeVersion: null,
+        blockingReason:
+          'VITE_COCONUT_API_URL is not configured in this deployment. Configure it in Vercel environment settings to connect to the coconut-ai server.',
+      };
+      return this.getSystemStatus();
+    }
+
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 1500);
+    const timer = setTimeout(() => controller.abort(), 8000);
     try {
       const res = await fetch(`${this.endpointUrl}/api/health`, {
         method: 'GET',
@@ -81,13 +119,17 @@ export class CoconutHealthInferenceService {
       });
       if (!res.ok) {
         this.cachedLiveStatus = {
+          connectionState: 'unreachable',
           modelTrained: false,
-          blockingReason: `Inference service returned HTTP ${res.status}.`,
+          blockingReason: `Inference server at ${this.endpointUrl} returned HTTP ${res.status}.`,
         };
         return this.getSystemStatus();
       }
+
       const data = (await res.json()) as {
         modelLoaded?: boolean;
+        warmingUp?: boolean;
+        warmupError?: string | null;
         status?: string;
         modelName?: string;
         modelVersion?: string;
@@ -95,31 +137,46 @@ export class CoconutHealthInferenceService {
         datasetCounts?: Array<{ label: string; count: number }>;
       };
 
+      const countsText = Array.isArray(data.datasetCounts)
+        ? data.datasetCounts.map((c) => `${c.label}: ${c.count}`).join(', ')
+        : '';
+
       if (data.modelLoaded) {
-        const countsText = Array.isArray(data.datasetCounts)
-          ? data.datasetCounts.map((c) => `${c.label}: ${c.count}`).join(', ')
-          : '';
         this.cachedLiveStatus = {
+          connectionState: 'connected',
           modelTrained: true,
           experimentalStatus: data.status === 'EXPERIMENTAL',
           modelName: data.modelName || 'coconut-binary-classifier',
-          activeVersion: data.modelVersion || '1.0',
+          activeVersion: data.modelVersion || '1.1',
           datasetSummaryText: countsText,
           blockingReason: '',
         };
+      } else if (data.warmingUp) {
+        this.cachedLiveStatus = {
+          connectionState: 'warming_up',
+          modelTrained: false,
+          experimentalStatus: true,
+          modelName: data.modelName || 'coconut-binary-classifier',
+          activeVersion: data.modelVersion || null,
+          datasetSummaryText: countsText,
+          blockingReason: `Inference server at ${this.endpointUrl} is online and warming up TensorFlow.js MobileNetV2 weights...`,
+        };
       } else {
         this.cachedLiveStatus = {
+          connectionState: 'untrained',
           modelTrained: false,
           blockingReason:
-            data.message || 'AI model not yet trained. Please complete model training before analysing images.',
+            data.warmupError ||
+            data.message ||
+            'AI model files were not found on the inference server.',
         };
       }
     } catch {
       this.cachedLiveStatus = {
+        connectionState: 'unreachable',
         modelTrained: false,
         activeVersion: null,
-        blockingReason:
-          'Local coconut-ai TensorFlow.js inference service (http://127.0.0.1:3001) is not running or unreachable.',
+        blockingReason: `Unable to reach coconut-ai inference service at ${this.endpointUrl}. Verify the server is running and CORS allows this origin.`,
       };
     } finally {
       clearTimeout(timer);
@@ -155,8 +212,17 @@ export class CoconutHealthInferenceService {
       };
     }
 
+    if (!this.endpointUrl) {
+      return {
+        status: 'MODEL_UNAVAILABLE',
+        message: 'Inference API URL is not configured for this deployment.',
+        details:
+          'Set the VITE_COCONUT_API_URL environment variable in Vercel to your deployed coconut-ai service URL and redeploy. No predictions have been fabricated.',
+      };
+    }
+
     const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 30000);
+    const timer = setTimeout(() => controller.abort(), 60000);
     try {
       const arrayBuffer = await file.arrayBuffer();
       const res = await fetch(`${this.endpointUrl}/api/predict`, {
@@ -179,7 +245,7 @@ export class CoconutHealthInferenceService {
           status: 'MODEL_UNAVAILABLE',
           message:
             payload.message ||
-            'AI model not yet trained. Please complete model training before analysing images.',
+            'AI model weights are missing on the inference server.',
           details: this.getSystemStatus().blockingReason,
         };
       }
@@ -192,6 +258,15 @@ export class CoconutHealthInferenceService {
       }
 
       const pred = payload.prediction;
+      this.cachedLiveStatus = {
+        ...this.cachedLiveStatus,
+        connectionState: 'connected',
+        modelTrained: true,
+        activeVersion: pred.model_version,
+        modelName: pred.model_name || 'coconut-binary-classifier',
+        blockingReason: '',
+      };
+
       return {
         status: 'SUCCESS',
         prediction: {
@@ -203,9 +278,8 @@ export class CoconutHealthInferenceService {
     } catch {
       return {
         status: 'MODEL_UNAVAILABLE',
-        message: 'AI inference service is unavailable. Ensure `coconut-ai` inference server is running before analysing images.',
-        details:
-          'Unable to connect to http://127.0.0.1:3001/api/predict. No predictions have been fabricated.',
+        message: 'AI inference service is currently unreachable.',
+        details: `Unable to reach ${this.endpointUrl}/api/predict. If using Render free tier, wait ~30 seconds for cold-start wake-up and retry, or verify VITE_COCONUT_API_URL and CORS settings. No predictions have been fabricated.`,
       };
     } finally {
       clearTimeout(timer);
