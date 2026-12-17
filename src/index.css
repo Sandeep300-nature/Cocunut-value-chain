@@ -1,0 +1,60 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-canvas: #FAF9F6;
+  --color-surface: #FFFFFF;
+  --color-subtle: #F3F1EB;
+  --color-muted-surface: #ECE9E0;
+
+  --color-forest: #1B4D3E;
+  --color-forest-hover: #143B2F;
+  --color-forest-tint: #EAF2EE;
+  --color-forest-border: #C4D9CE;
+
+  --color-charcoal: #1A1D1B;
+  --color-secondary: #5B625D;
+  --color-tertiary: #7C837E;
+  --color-border: #E2DFD7;
+  --color-border-strong: #CEC9BE;
+}
+
+@layer base {
+  html,
+  body {
+    font-family: var(--font-sans);
+    background-color: #FAF9F6;
+    color: #1A1D1B;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+
+  /* Subtle, clean enterprise scrollbars */
+  ::-webkit-scrollbar {
+    width: 7px;
+    height: 7px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #D5D1C7;
+    border-radius: 4px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #B9B4A8;
+  }
+}
+
+@media print {
+  body {
+    background: #FFFFFF !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}

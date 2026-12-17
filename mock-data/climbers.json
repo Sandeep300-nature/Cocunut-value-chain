@@ -1,0 +1,72 @@
+[
+  {
+    "id": "clm-prov-1",
+    "name": "Kiran K. — Mechanical Climber (Demo Worker)",
+    "location": "Tumakuru North Block (Demo Cluster)",
+    "contactNumber": "+91-00000-10101 (Demo)",
+    "availability": "Available",
+    "availabilitySchedule": "Mon–Sat, 6:00 AM – 2:00 PM (Demo)",
+    "serviceType": "Mechanical Pedal Climber + Crown Cleaning",
+    "experience": "5 years (Demo placeholder)",
+    "approximateCharge": "Illustrative demo rate: ₹45 / palm (not verified)",
+    "dailyCapacityPalms": 32,
+    "notes": "Fictional demonstration worker profile. Covers mature & tender nut bunch lowering.",
+    "isDemoData": true
+  },
+  {
+    "id": "clm-prov-2",
+    "name": "Tiptur FoCT Harvesting Crew (Demo Team)",
+    "location": "Tiptur Coconut Belt (Demo Cluster)",
+    "contactNumber": "+91-00000-10102 (Demo)",
+    "availability": "Available",
+    "availabilitySchedule": "Daily, 6:30 AM – 4:00 PM (Demo)",
+    "serviceType": "2-Person Safety-Harness Team",
+    "experience": "7 years (Demo placeholder)",
+    "approximateCharge": "Illustrative demo rate: ₹50 / palm (not verified)",
+    "dailyCapacityPalms": 65,
+    "notes": "Fictional demonstration service team equipped for cluster batch harvesting.",
+    "isDemoData": true
+  },
+  {
+    "id": "clm-prov-3",
+    "name": "Selvam R. — Palm Harvester (Demo Worker)",
+    "location": "Pollachi West Cluster (Demo Cluster)",
+    "contactNumber": "+91-00000-10103 (Demo)",
+    "availability": "Limited",
+    "availabilitySchedule": "Thu–Sun slots open (Demo)",
+    "serviceType": "Traditional Rope & Telescopic Pole",
+    "experience": "9 years (Demo placeholder)",
+    "approximateCharge": "Illustrative demo rate: ₹40 / palm (not verified)",
+    "dailyCapacityPalms": 28,
+    "notes": "Fictional demonstration profile. Specializes in medium-height hybrid palms.",
+    "isDemoData": true
+  },
+  {
+    "id": "clm-prov-4",
+    "name": "Hassan Green-Canopy Services (Demo Provider)",
+    "location": "Arsikere / Hassan Belt (Demo Cluster)",
+    "contactNumber": "+91-00000-10104 (Demo)",
+    "availability": "Booked",
+    "availabilitySchedule": "Next opening in 4 days (Demo)",
+    "serviceType": "Mechanical Climber & Pest Inspection",
+    "experience": "4 years (Demo placeholder)",
+    "approximateCharge": "Illustrative demo rate: ₹55 / palm (not verified)",
+    "dailyCapacityPalms": 35,
+    "notes": "Fictional demonstration service provider profile.",
+    "isDemoData": true
+  },
+  {
+    "id": "clm-prov-5",
+    "name": "Malabar Crown Care Cooperative (Demo Provider)",
+    "location": "Kasaragod Coastal Cluster (Demo Cluster)",
+    "contactNumber": "+91-00000-10105 (Demo)",
+    "availability": "Available",
+    "availabilitySchedule": "Mon–Fri, 7:00 AM – 3:00 PM (Demo)",
+    "serviceType": "Mechanical Climber + Bunch Lowering Rope",
+    "experience": "6 years (Demo placeholder)",
+    "approximateCharge": "Illustrative demo rate: ₹50 / palm (not verified)",
+    "dailyCapacityPalms": 50,
+    "notes": "Fictional demonstration cooperative profile for coastal tall palms.",
+    "isDemoData": true
+  }
+]

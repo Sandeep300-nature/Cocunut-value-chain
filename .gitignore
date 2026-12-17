@@ -1,0 +1,32 @@
+# Dependencies
+node_modules/
+
+# Build & Vite caches
+dist/
+dist-ssr/
+.vite/
+*.local
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment & credentials
+.env
+.env.*
+*.pem
+*.key
+
+# Editor & OS artifacts
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Local machine audit report containing local filesystem paths
+COCONUT_PLATFORM_COMPLETE_AUDIT.md

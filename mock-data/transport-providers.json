@@ -1,0 +1,42 @@
+[
+  {
+    "id": "trn-1",
+    "providerName": "Tumakuru FPO Mini-Pickup Service (Demo)",
+    "vehicleType": "Light Pickup Van (1.5 Ton)",
+    "location": "Tumakuru North Block (Demo Cluster)",
+    "capacityNote": "Approx. 1,200–1,500 whole nuts / trip (Demo estimate)",
+    "availabilityStatus": "Available",
+    "contactNumber": "+91-00000-20201 (Demo)",
+    "isDemoData": true
+  },
+  {
+    "id": "trn-2",
+    "providerName": "Tiptur Mandi Shuttle Carrier (Demo)",
+    "vehicleType": "3-Wheeler Cargo Loader",
+    "location": "Tiptur Coconut Belt (Demo Cluster)",
+    "capacityNote": "Approx. 600–800 whole nuts / trip (Demo estimate)",
+    "availabilityStatus": "Available",
+    "contactNumber": "+91-00000-20202 (Demo)",
+    "isDemoData": true
+  },
+  {
+    "id": "trn-3",
+    "providerName": "Pollachi Cluster Tractor Trailer (Demo)",
+    "vehicleType": "Tractor + Trailer",
+    "location": "Pollachi West Cluster (Demo Cluster)",
+    "capacityNote": "Approx. 2,500 whole nuts / trip (Demo estimate)",
+    "availabilityStatus": "Limited",
+    "contactNumber": "+91-00000-20203 (Demo)",
+    "isDemoData": true
+  },
+  {
+    "id": "trn-4",
+    "providerName": "Hassan Agri-Haulage Unit (Demo)",
+    "vehicleType": "Mini-Truck (2 Ton)",
+    "location": "Arsikere / Hassan Belt (Demo Cluster)",
+    "capacityNote": "Approx. 1,800 whole nuts / trip (Demo estimate)",
+    "availabilityStatus": "Unavailable",
+    "contactNumber": "+91-00000-20204 (Demo)",
+    "isDemoData": true
+  }
+]

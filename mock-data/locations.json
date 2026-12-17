@@ -1,0 +1,37 @@
+[
+  {
+    "id": "loc-1",
+    "name": "Tumakuru North Block (Demo Cluster)",
+    "district": "Tumakuru",
+    "state": "Karnataka",
+    "isDemoData": true
+  },
+  {
+    "id": "loc-2",
+    "name": "Tiptur Coconut Belt (Demo Cluster)",
+    "district": "Tumakuru",
+    "state": "Karnataka",
+    "isDemoData": true
+  },
+  {
+    "id": "loc-3",
+    "name": "Pollachi West Cluster (Demo Cluster)",
+    "district": "Coimbatore",
+    "state": "Tamil Nadu",
+    "isDemoData": true
+  },
+  {
+    "id": "loc-4",
+    "name": "Arsikere / Hassan Belt (Demo Cluster)",
+    "district": "Hassan",
+    "state": "Karnataka",
+    "isDemoData": true
+  },
+  {
+    "id": "loc-5",
+    "name": "Kasaragod Coastal Cluster (Demo Cluster)",
+    "district": "Kasaragod",
+    "state": "Kerala",
+    "isDemoData": true
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "hp-demo-1",
+    "farmLocation": "Tumakuru North Block (Demo Cluster) — Plot A",
+    "palmCount": 120,
+    "expectedHarvestDate": "2026-12-22",
+    "estimatedQuantity": 1800,
+    "assignedClimberId": "clm-prov-1",
+    "assignedClimberName": "Kiran K. — Mechanical Climber (Demo Worker)",
+    "estimatedHarvestingCapacity": "~32 palms/day (~4 days demo estimate)",
+    "collectionArrangement": "Farm-gate heap sorting into gunny sacks (Demo arrangement)",
+    "transportProviderId": "trn-1",
+    "transportAvailability": "Available — Tumakuru FPO Mini-Pickup Service (Demo)",
+    "harvestStatus": "Climber Assigned",
+    "notes": "Sample demonstration harvest schedule. Figures are illustrative only.",
+    "createdAt": "2026-12-15",
+    "updatedAt": "2026-12-16",
+    "isDemoData": true
+  },
+  {
+    "id": "hp-demo-2",
+    "farmLocation": "Tiptur Coconut Belt (Demo Cluster) — Block 4",
+    "palmCount": 180,
+    "expectedHarvestDate": "2026-12-26",
+    "estimatedQuantity": 2600,
+    "assignedClimberId": "clm-prov-2",
+    "assignedClimberName": "Tiptur FoCT Harvesting Crew (Demo Team)",
+    "estimatedHarvestingCapacity": "~65 palms/day (~3 days demo estimate)",
+    "collectionArrangement": "Cluster yard aggregation before mandi dispatch (Demo)",
+    "transportProviderId": "trn-2",
+    "transportAvailability": "Available — Tiptur Mandi Shuttle Carrier (Demo)",
+    "harvestStatus": "Scheduled",
+    "notes": "Sample demonstration schedule for cluster batching.",
+    "createdAt": "2026-12-14",
+    "updatedAt": "2026-12-16",
+    "isDemoData": true
+  }
+]
